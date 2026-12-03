@@ -1,18 +1,15 @@
-# ECIP-XXXX: Olympia Zero (Pinned Zero Base Fee)
-```yaml
 ---
 lang: en
-ecip: TBD
-title: EIP-1559 With a Pinned Zero Base Fee ("Olympia Zero")
+ecip: ?
+title: Olympia Zero (Pinned Zero Base Fee)
 status: Draft
 type: Standards Track
 category: Core
 author: TBD
 created: 2026-12-03
-discussions-to: TBD
+discussions-to: https://github.com/orgs/ethereumclassic/discussions/593
 license: CC0-1.0
 ---
-```
 
 ## Simple Summary
 
