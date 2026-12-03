@@ -1,9 +1,6 @@
-# ECIP-XXXX: Frame Transactions and a Post-Quantum Account Path
-
-```yaml
 ---
 lang: en
-ecip: TBD
+ecip: ?
 title: Frame Transactions and a Post-Quantum Account Path
 description: Adopts EIP-8141 frame transactions on ETC in step with Hegotá, giving accounts an opt-in post-quantum signature path
 author: Cody Burns (TBD: handle and co-authors)
@@ -12,10 +9,10 @@ type: Meta
 category:
 created: 2026-12-03
 requires: 1130, Olympia Zero (ECIP number TBD)
-discussions-to: TBD
+discussions-to: [ECIP Discussions](https://github.com/orgs/ethereumclassic/discussions/593)
 license: CC0-1.0
 ---
-```
+
 ### WIP ECIP to be updated by etc core devs 
 
 ## Simple Summary
