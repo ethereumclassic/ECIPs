@@ -7,7 +7,7 @@ type: Standards Track
 category: Core
 author: TBD
 created: 2026-12-03
-discussions-to: https://github.com/orgs/ethereumclassic/discussions/593
+discussions-to: [ECIP Discussions](https://github.com/orgs/ethereumclassic/discussions/593)
 license: CC0-1.0
 ---
 
