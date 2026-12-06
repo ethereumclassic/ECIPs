@@ -1,6 +1,6 @@
 ---
 lang: en
-ecip: ?
+ecip: "?"
 title: Frames (Frame Transactions on Ethereum Classic)
 status: Draft
 type: Meta
