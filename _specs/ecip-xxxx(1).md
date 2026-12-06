@@ -1,6 +1,6 @@
 ---
 lang: en
-ecip: ?
+ecip: "?"
 title: Olympia Zero (Pinned Zero Base Fee)
 status: Draft
 type: Standards Track
