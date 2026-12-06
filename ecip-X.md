@@ -1,5 +1,5 @@
 ---
-ecip: <ECIP number>
+ecip: <ECIP number, or "?" in quotes until an editor assigns one>
 title: <ECIP title>
 lang: <en | zh | <any>>
 translator: <if a translation, name or pseudonym of translator>
