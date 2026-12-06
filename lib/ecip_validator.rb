@@ -19,6 +19,14 @@ module EcipValidator
 
   REQUIRED_FIELDS = %w[ecip title author type status created].freeze
 
+  # A proposal is usually written before an editor has given it a number.
+  # Until then `ecip` may be left out, left empty, or set to `?`.
+  UNNUMBERED_STATUSES = %w[WIP Draft].freeze
+
+  # A bare `?` is not a value in YAML (it starts a mapping key), so a front
+  # matter line `ecip: ?` cannot be parsed. Read it as the text "?".
+  BARE_QUESTION_MARK = /^(ecip:[ \t]*)\?+[ \t]*$/
+
   ISO8601_DATE_REGEX = /\A\d{4}-\d{2}-\d{2}\z/
 
   class ValidationError
@@ -36,11 +44,12 @@ module EcipValidator
   end
 
   class Validator
-    attr_reader :file_path, :front_matter, :errors
+    attr_reader :file_path, :front_matter, :errors, :notices
 
     def initialize(file_path)
       @file_path = file_path
       @errors = []
+      @notices = []
       @front_matter = nil
     end
 
@@ -60,7 +69,7 @@ module EcipValidator
     private
 
     def parse_front_matter
-      content = File.read(@file_path)
+      content = File.read(@file_path).sub(BARE_QUESTION_MARK) { "#{Regexp.last_match(1)}\"?\"" }
       # Use custom YAML loader that permits Date class
       loader = ->(string) { YAML.safe_load(string, permitted_classes: [Date]) }
       parsed = FrontMatterParser::Parser.new(:md, loader: loader).call(content)
@@ -73,10 +82,26 @@ module EcipValidator
     def validate_required_fields
       REQUIRED_FIELDS.each do |field|
         value = @front_matter[field]
+        next validate_number(value) if field == 'ecip'
+
         if value.nil? || (value.respond_to?(:empty?) && value.empty?)
           add_error(field, 'is required but missing')
         end
       end
+    end
+
+    def validate_number(value)
+      return unless unnumbered?(value)
+
+      if UNNUMBERED_STATUSES.include?(@front_matter['status'])
+        @notices << "#{@file_path}: no ECIP number assigned yet"
+      else
+        add_error('ecip', "is required unless status is #{UNNUMBERED_STATUSES.join(' or ')}")
+      end
+    end
+
+    def unnumbered?(value)
+      value.nil? || value.to_s.strip.empty? || value.to_s.strip.match?(/\A\?+\z/)
     end
 
     def validate_status
@@ -134,6 +159,7 @@ module EcipValidator
       valid_count = 0
       invalid_count = 0
       all_errors = []
+      all_notices = []
 
       files.each do |file|
         validator = Validator.new(file)
@@ -143,12 +169,18 @@ module EcipValidator
           invalid_count += 1
           all_errors.concat(validator.errors)
         end
+        all_notices.concat(validator.notices)
       end
 
       # Print results
       puts "\nECIP Validation Results"
       puts "=" * 50
       puts "Total: #{files.length}, Valid: #{valid_count}, Invalid: #{invalid_count}"
+
+      if all_notices.any?
+        puts "\nNotices:"
+        all_notices.each { |notice| puts "  - #{notice}" }
+      end
 
       if all_errors.any?
         puts "\nErrors:"

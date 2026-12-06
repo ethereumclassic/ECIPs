@@ -8,7 +8,14 @@
   }
 </style>
 {% for status in site.data.statuses %}
-  {% assign eips = include.eips|where:"status",status|sort:"ecip" %}
+  {% comment %}
+    A draft without a number yet has `ecip: "?"`. Sorting text together with
+    numbers fails the build, so sort the numbered ones and list the rest last.
+  {% endcomment %}
+  {% assign with_status = include.eips|where:"status",status %}
+  {% assign unnumbered = with_status|where:"ecip","?" %}
+  {% assign numbered = with_status|where_exp:"item","item.ecip != '?'"|sort:"ecip" %}
+  {% assign eips = numbered|concat:unnumbered %}
   {% assign count = eips|size %}
   {% if count > 0 %}
     <h2>{{status}}</h2>
