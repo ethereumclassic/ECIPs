@@ -2,7 +2,7 @@
 lang: en
 ecip: "?"
 title: Zero Base Fee
-author: Cody Burns (@realcodywburns), Diego López León (@diega)
+author: Cody Burns (@realcodywburns), Diego López León (@diega),Istora Mandiri (@IstoraMandiri), 
 status: Draft
 type: Standards Track
 category: Core
