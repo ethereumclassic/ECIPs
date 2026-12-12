@@ -1,118 +1,121 @@
 ---
 lang: en
 ecip: "?"
-title: Fork 1 EVM and Protocol Upgrades
+title: Zero Base Fee
 author: Cody Burns (@realcodywburns), Diego López León (@diega)
 status: Draft
-type: Meta
-created: 2026-12-09
+type: Standards Track
+category: Core
+created: 2026-12-03
 discussions-to: https://github.com/orgs/ethereumclassic/discussions/593
 license: CC0-1.0
 ---
 
 ## Simple Summary
 
-Enable the EIP-1559 transaction format with the base fee fixed at zero, EIP-7702, EIP-6780, EIP-5656 and EIP-1153 on the Ethereum Classic network, in a hard-fork code-named _Wasp_ (proposed). This prepares existing addresses for post-quantum account code and lets developers compile with current Solidity defaults.
+Enable the EIP-1559 transaction format and the `baseFeePerGas` header field on the Ethereum Classic network, with the base fee fixed at zero in every block, so that the network can adopt Ethereum upgrades that depend on that format without changing how fees are paid.
 
 ## Abstract
 
-Add a small set of protocol changes introduced in the Ethereum Foundation (ETH) network via the _London_ (Aug 2021), _Cancun_ (Mar 2024) and _Prague_ (May 2025) network upgrades. This fork has two goals: to prepare Ethereum Classic accounts for threats to its current signature scheme, and to let developers compile with current Solidity defaults. The proposed changes for this Ethereum Classic upgrade are:
+This ECIP activates [EIP-1559](https://eips.ethereum.org/EIPS/eip-1559) on Ethereum Classic with one change: from the activation block, the header field `baseFeePerGas` of every block is the constant `0`. It is not computed from the parent block and cannot rise.
 
-| EIP | Description | Status |
-| --- | --- | --- |
-| 1153 | Transient storage opcodes | Include |
-| 5656 | `MCOPY` - memory copying instruction | Include |
-| 6780 | `SELFDESTRUCT` only in same transaction | Include |
-| 1559 | Fee market change | Include, with the base fee fixed at zero (ECIP-TBD, Zero Base Fee) |
-| 7702 | Set code for an EOA | Include |
+With a base fee of zero, the base-fee portion of every transaction is zero, nothing is burned, and the miner receives the whole effective gas price, as today. The elasticity multiplier is `1`, so block capacity does not change. The header gains exactly one field, and the header fields and block-body withdrawals Ethereum added after the Merge remain invalid on Ethereum Classic.
 
-The Zero Base Fee ECIP (ECIP-TBD) is a Standards Track Core ECIP listed by this document. It specifies how EIP-1559 applies on Ethereum Classic.
-
-This document proposes the following blocks at which to implement these changes in the Ethereum Classic networks:
-
-- `TBD` on Mordor testnet
-- `TBD` on Ethereum Classic mainnet
-
-For more information on the opcodes, precompiles and their respective EIPs and implementations, please see the _Specification_ section of this document.
-
-## EIP Summaries and expected action
-
-### Included
-
-- EIP-1153 "Transient storage opcodes": Adds `TLOAD` (`0x5C`) and `TSTORE` (`0x5D`), a per-transaction key/value store discarded at the end of the transaction.
-- EIP-5656 "MCOPY opcode": Adds `MCOPY` (`0x5E`), a memory-to-memory copy instruction.
-- EIP-6780 "SELFDESTRUCT only in same transaction": `SELFDESTRUCT` (`0xFF`) deletes account, storage and code only when the contract was created in the same transaction; otherwise it only transfers the balance.
-- EIP-1559 "Fee market change": Adds transaction type 2 and the header field `baseFeePerGas`.
-  - The base fee is fixed at zero, nothing is burned, the elasticity multiplier is 1, and the header has 16 items, as specified by the Zero Base Fee ECIP.
-- EIP-7702 "Set code for an EOA": Adds transaction type 4, which lets an existing address delegate to contract code.
-  - Requires EIP-1559, which this fork activates through the Zero Base Fee ECIP.
-
-From this fork, the valid transaction types are 0, 1, 2 and 4.
-
-### Omitted (not applicable to ETC)
-
-The following EIPs from the source upgrades assume Proof-of-Stake, the Beacon Chain or blob data availability, none of which ETC has adopted, and are therefore omitted:
-
-- From _Shanghai_: EIP-4895 (Beacon chain withdrawals).
-- From _Cancun_: EIP-4788 (Beacon block root in the EVM), EIP-4844 (Shard Blob Transactions), EIP-7516 (BLOBBASEFEE).
-- From _Prague_: EIP-6110, EIP-7002, EIP-7251, EIP-7549, EIP-7685, EIP-7691, EIP-7840.
-- From _Osaka_: EIP-7594, EIP-7892, EIP-7918.
-
-### Deferred
-
-- EIP-2537, EIP-7823, EIP-7883, EIP-7939 and EIP-7951: EVM alignment with Ethereum. Post-quantum accounts do not need them, and current compilers do not emit them on their own, so they are proposed for a later fork. Until EIP-7823 and EIP-7883 are enabled, `MODEXP` keeps its current pricing.
-- EIP-3198 "BASEFEE opcode": Deferred until Ethereum Classic decides what its base fee means. Neither EIP-7702 nor EIP-8141 uses the opcode. Deferring it means no contract comes to rely on a base fee of zero. Until it is enabled, `0x48` remains an invalid opcode, so a contract that reads `block.basefee` reverts. This includes ERC-4337 EntryPoint contracts.
-- EIP-7623 "Increase calldata cost" and EIP-7825 "Transaction gas limit cap": required by EIP-8141, and proposed with it in a following fork.
-- EIP-2935 "Serve historical block hashes from state": ETC has not committed to a stateless transition.
-- EIP-7934 "RLP execution block size limit": ETC blocks are far below the limit.
-- EIP-7935 "Default gas limit to 60M": advisory only; on ETC, miners set the gas limit.
-- EIP-7910 "eth_config JSON-RPC method": an RPC method, not a consensus change.
+This ECIP specifies the fee format only. The activation block is set by the Meta ECIP that lists it.
 
 ## Motivation
 
-This fork is kept to what post-quantum accounts require, plus two opcodes that current compilers and libraries already use. A smaller fork leaves less to review and test, and leaves time for the post-quantum work in the following fork. Other EVM alignment changes follow in a later fork.
+The upgrades proposed for Ethereum Classic in discussion #593 depend on the EIP-1559 format, not on any fee level:
 
-EIP-7702 lets an existing address use account code without moving its assets, for batched calls, sponsored transactions and smart-account features. It is also the path by which an existing address can later use post-quantum account code, and, with EIP-7851 in the following fork, retire its ECDSA key.
+- [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702) (Set code for an EOA) is a typed transaction that carries the EIP-1559 fee fields.
+- [EIP-8141](https://eips.ethereum.org/EIPS/eip-8141) (Frame transaction), the proposed route to post-quantum account protection, requires EIP-1559 and reads the base fee from the header.
+- Wallets, libraries and clients shared with Ethereum already expect the type-2 transaction and the `baseFeePerGas` field.
 
-EIP-5656 is included because Solidity 0.8.25 and later emits `MCOPY` on its own when it encodes or decodes byte arrays in memory, for any target from cancun on. Without it, developers must pin the compiler to the shanghai target, and a contract compiled with current defaults fails with an invalid opcode.
+Neither EIP-7702 nor EIP-8141 uses the `BASEFEE` opcode ([EIP-3198](https://eips.ethereum.org/EIPS/eip-3198)). Whether that opcode is enabled is decided by the Meta ECIP that lists this one (see Rationale).
 
-EIP-1153 is included because Solidity has supported transient state variables since 0.8.28, and current library contracts use `TLOAD` and `TSTORE`. EIP-8151, if adopted in a following fork, would require it.
-
-Together they let developers compile for the cancun target. Hardhat and Foundry offer EIP-7702 only under the prague setting, which also enables both opcodes, so local tests match the network more closely.
-
-EIP-1559 is included in its transaction format only, with the base fee fixed at zero. EIP-7702, and frame transactions (EIP-8141) in a following fork, require that format. Fixing the base fee at zero adopts the format without changing how fees are paid.
+[ECIP-1104](https://ecips.ethereumclassic.org/ECIPs/ecip-1104) (_Mystique_) omitted EIP-1559 because a burned base fee conflicts with the monetary policy of [ECIP-1017](https://ecips.ethereumclassic.org/ECIPs/ecip-1017). A base fee fixed at zero burns nothing, so the format can be adopted without that conflict. BNB Chain took the same approach in BEP-226 (base fee fixed at zero, "will not adjust based on network congestion").
 
 ## Specification
 
-Technical specifications for each EIP can be found at those documents respectively:
+### Parameters
 
-- [EIP-1153](https://eips.ethereum.org/EIPS/eip-1153): Transient storage opcodes
-- [EIP-5656](https://eips.ethereum.org/EIPS/eip-5656): MCOPY - Memory copying instruction
-- [EIP-6780](https://eips.ethereum.org/EIPS/eip-6780): SELFDESTRUCT only in same transaction
-- [EIP-1559](https://eips.ethereum.org/EIPS/eip-1559): Fee market change, as modified by the Zero Base Fee ECIP (ECIP-TBD)
-- [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702): Set code for an EOA
+| Name | Value |
+| --- | --- |
+| `FORK_BLOCK` | Set by the Meta ECIP that lists this ECIP |
+| `PINNED_BASE_FEE` | `0` |
+| `ELASTICITY_MULTIPLIER` | `1` |
+
+The fork is active in a block when `block.number >= FORK_BLOCK`. Every rule is evaluated against the block's own number. `FORK_BLOCK` enters the [EIP-2124](https://eips.ethereum.org/EIPS/eip-2124) fork identifier as a block entry; no placeholder value for an unscheduled fork is advertised as `next`.
+
+### Rules
+
+From `FORK_BLOCK`, EIP-1559 is active as specified, except as follows.
+
+1. **Base fee.** The header field `baseFeePerGas` MUST equal `PINNED_BASE_FEE` in every block, including the first. It is not computed from the parent: the EIP-1559 update formula, including its minimum increase of 1 wei, is not applied. A block whose header carries any other value, or omits the field, is invalid.
+2. **Transaction types.** Type 2 (EIP-1559) transactions become valid. A type-2 transaction requires `maxFeePerGas >= maxPriorityFeePerGas`. Type 0 and type 1 transactions remain valid. This ECIP does not enable type 3 ([EIP-4844](https://eips.ethereum.org/EIPS/eip-4844)) or type 4 (EIP-7702).
+3. **Fee payment.** The effective gas price is `min(maxFeePerGas, maxPriorityFeePerGas)` for a type-2 transaction and `gasPrice` for type 0 and type 1. The block's coinbase receives `effectiveGasPrice × gasUsed` for each transaction. Nothing is burned, and no other account is credited or touched on account of the fee.
+4. **Gas limit.** The gas target equals the gas limit. Every block, the first included, satisfies the existing rule against its parent: `|gasLimit − parent.gasLimit| < floor(parent.gasLimit / 1024)` and `gasLimit >= 5000`. The gas limit is not doubled at `FORK_BLOCK`.
+5. **Header.** A header is the RLP list of the 15 existing fields followed by `baseFeePerGas`, 16 items in all. A header carrying `withdrawalsRoot` ([EIP-4895](https://eips.ethereum.org/EIPS/eip-4895)), `blobGasUsed`, `excessBlobGas` (EIP-4844), `parentBeaconBlockRoot` ([EIP-4788](https://eips.ethereum.org/EIPS/eip-4788)) or `requestsHash` ([EIP-7685](https://eips.ethereum.org/EIPS/eip-7685)) is invalid. Before `FORK_BLOCK`, a header MUST NOT carry `baseFeePerGas`.
+6. **Block body.** A block remains `[header, transactions, ommers]`. A block with a withdrawals list, empty or not, is invalid.
+7. **Ommers.** An ommer header is validated under the rules of its own block number. Ommer rewards are unchanged.
+8. **Genesis.** Where `FORK_BLOCK` is 0, the genesis header carries `baseFeePerGas = 0`.
+
+`baseFeePerGas = 0` is encoded as the RLP empty string `0x80`.
+
+Where EIP-3198 is active, `BASEFEE` (`0x48`) returns the block's `baseFeePerGas`, which is 0. This ECIP does not itself activate EIP-3198.
 
 ## Rationale
 
-__Interoperability__: Maintaining interoperable behavior between Ethereum clients reduces friction for developers and end-users across the participating chains (e.g., ETH and ETC, Sepolia and Mordor).
+__Pinned, not floored__: Setting EIP-1559's initial base fee to zero does not keep it at zero. The increase rule has a minimum step of 1 wei, so the first block above target raises the base fee to 1 wei, and it then grows by up to 12.5% per block. A non-zero base fee must be burned or paid somewhere, which is a monetary decision this ECIP does not make. Fixing the value removes the formula and the decision.
 
-__Immutability__: EIP-6780 and EIP-7702 change the behavior of existing contracts and addresses, as described under Security Considerations.
+__Elasticity of one__: With the base fee fixed, the gas target drives nothing. The only remaining effect of EIP-1559's multiplier of 2 would be a one-time doubling of block capacity, which on a proof-of-work chain has its own state-growth, uncle-rate and propagation questions. Block capacity stays the miners' existing per-block vote.
 
-__Monetary policy__: _Mystique_ ([ECIP-1104](https://ecips.ethereumclassic.org/ECIPs/ecip-1104)) omitted EIP-1559 because a burned base fee conflicts with [ECIP-1017](https://ecips.ethereumclassic.org/ECIPs/ecip-1017). With the base fee fixed at zero, nothing is burned and miners receive the whole fee, so ECIP-1017 is unaffected.
+__One header field__: Ethereum's later header fields belong to proof-of-stake and blob data availability, neither of which Ethereum Classic has. A client that shares code with Ethereum may accept those header shapes, and credit withdrawals, wherever the EIP-1559 field is allowed, which would let a miner create coins and split the network. Rules 5 and 6 state the boundary.
 
-__Block capacity unchanged__: The elasticity multiplier is 1, so the gas limit is not doubled at the fork.
+__`BASEFEE` left to the Meta ECIP__: The opcode is a separate EIP. The Fork 1 Meta ECIP defers it until Ethereum Classic decides what its base fee means, so that contracts do not come to rely on a value of zero. This ECIP works whether or not the opcode is enabled.
+
+__Block-number activation__: Every Ethereum Classic fork has activated by block number. Timestamp activation ([EIP-6122](https://eips.ethereum.org/EIPS/eip-6122)) was discussed in #593 and is not adopted here.
+
+__Interoperability__: Frame transactions work unchanged with a base fee of zero: EIP-8141's `required_max_fee` is zero, and the whole fee budget is priority fee paid to the miner.
+
+## Backwards Compatibility
+
+This ECIP requires a hard fork: the header gains a field, and nodes that have not upgraded reject blocks from `FORK_BLOCK`.
+
+- Type 0 and type 1 transactions remain valid, and their full `gasPrice` still goes to the miner.
+- Wallets and RPC methods report a base fee of 0. A wallet that sets `maxFeePerGas` from the base fee and a tip still produces valid transactions, at the price of the tip.
+- Transactions with a gas price of zero remain consensus-valid. Including them remains miner policy.
+- If EIP-3198 is active, a contract that divides by `block.basefee` reverts.
+
+## Test Cases
+
+1. First block of the fork, parent without a base fee: `baseFeePerGas = 0`, header valid.
+2. Parent base fee 0, gas limit 8,000,000, parent `gasUsed` 6,000,000: `baseFeePerGas = 0`, not 1 wei. A client that floors the base fee at zero and keeps EIP-1559's multiplier of 2 computes 1 wei and fails this case.
+3. Parent base fee 0, full parent block: `baseFeePerGas = 0`.
+4. Header after the fork with `baseFeePerGas = 1`, or without the field: block invalid.
+5. Header before the fork with `baseFeePerGas = 0`: block invalid.
+6. Type-2 transaction, `maxFeePerGas` 10 gwei, `maxPriorityFeePerGas` 2 gwei, 21,000 gas: the miner receives 2 gwei × 21,000, and the sender pays the same.
+7. Type-0 transaction, `gasPrice` 1 gwei, 21,000 gas: the miner receives 1 gwei × 21,000.
+8. A block with transactions under the fork: no account other than senders and the coinbase changes.
+9. Type-2 transaction with `maxPriorityFeePerGas > maxFeePerGas`: invalid.
+10. Type-2 transaction before the fork: invalid.
+11. First block of the fork, parent gas limit 8,000,000: valid from 7,992,189 to 8,007,811; 16,000,000 invalid.
+12. A 17-, 20- or 21-item header at or after the fork: invalid.
+13. A 16-item header with a withdrawals list in the body: invalid.
+14. Fork active at genesis: the genesis header has 16 items with `baseFeePerGas = 0`; a genesis declaring another value is refused.
 
 ## Security Considerations
 
-- __EIP-7702 and `tx.origin`__: After EIP-7702, an address with a key can run code, so `tx.origin == msg.sender` no longer proves that the caller has no code. A survey posted in discussion #593 found the check in 123 of about 38,000 distinct bytecodes on ETC, and in 75 of 5,728 verified contracts from 28 projects; none of the checks read guards a withdrawal. The projects should be named here and contacted before this ECIP leaves Draft.
-- __EIP-7702 delegation__: A signed authorization hands an address's behavior to the delegated code. Wallets must show what is being authorized. Ethereum has carried this exposure since _Prague_.
-- __EIP-6780__: Contracts that rely on redeploying at the same address after `SELFDESTRUCT` stop working, as on Ethereum since _Cancun_.
+- __No new value flow__: Nothing is burned, credited or redistributed.
+- __Spam pricing__: Unchanged. The price of inclusion is set by miners' minimum gas price, as today.
+- __Floor-at-zero implementations__: A client that floors the base fee instead of pinning it computes 1 wei on the first block above target and leaves consensus (test case 2).
+- __Post-merge header shapes__: A client that accepts Ethereum's later header shapes or credits withdrawals can be made to fork off by a single block (test cases 12 and 13).
 
 ## Implementation
 
 Adoption of the content of this ECIP requires a hard fork as it introduces changes that are not backward compatible.
 
-- fukuii implements every included EIP in its Ethereum Classic Fork 1, by block number, as of version 0.14.56. That Fork 1 also enables `BASEFEE` and the EIPs this document defers, which would move to a later fork. No activation is scheduled.
+- fukuii implements this ECIP, with the test cases above, on pre-release builds. It is scheduled on no public network, and was run on a two-node fukuii devnet on 2026-12-05.
 
 A second client implementation is required before activation on Mordor.
 
