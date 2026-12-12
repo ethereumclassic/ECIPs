@@ -12,7 +12,7 @@ license: CC0-1.0
 
 ## Simple Summary
 
-Enable frame transactions ([EIP-8141](https://eips.ethereum.org/EIPS/eip-8141)), planned by the Ethereum Foundation for the **Hegotá** upgrade, together with the execution-layer EIPs they require, on the Ethereum Classic network in a hard-fork code-named _TBD_, to provide a path to post-quantum account protection that stays compatible across these networks.
+Enable frame transactions ([EIP-8141](https://eips.ethereum.org/EIPS/eip-8141)), planned by the Ethereum Foundation for the **Hegotá** upgrade, together with the execution-layer EIPs they require, on the Ethereum Classic network in a hard-fork code-named _Stinger_ , to provide a path to post-quantum account protection that stays compatible across these networks.
 
 ## Abstract
 
