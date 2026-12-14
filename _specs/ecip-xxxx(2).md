@@ -112,7 +112,7 @@ __Block capacity unchanged__: The elasticity multiplier is 1, so the gas limit i
 
 Adoption of the content of this ECIP requires a hard fork as it introduces changes that are not backward compatible.
 
-- fukuii implements every included EIP in its Ethereum Classic Fork 1, by block number, as of version 0.14.56. That Fork 1 also enables `BASEFEE` and the EIPs this document defers, which would move to a later fork. No activation is scheduled.
+- fukuii implements every included EIP, and only these, in its Ethereum Classic Fork 1, by block number, as of version 0.14.74. `BASEFEE` remains an invalid opcode, and the deferred EIPs are not enabled. No activation is scheduled.
 
 A second client implementation is required before activation on Mordor.
 
