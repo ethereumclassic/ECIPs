@@ -1,6 +1,6 @@
 ---
 lang: en
-ecip: "?"
+ecip: 1133
 title: Fork 2 Frame Transactions and Protocol Upgrades
 author: Cody Burns (@realcodywburns), Diego López León (@diega), Istora Mandiri (@IstoraMandiri), 
 status: Draft
